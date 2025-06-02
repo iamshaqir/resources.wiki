@@ -1,4 +1,4 @@
-# [Stateless and Stateful Stream Processing](https://www.decodable.co/blog/stream-processing-stateless-vs-stateful)
+# Stateless and Stateful Stream Processing
 ## Stateless Operations in Java Streams
 * A stateless operation in a Java Stream is one where the processing of an element does not depend on the state of any other element that has passed through the stream or the state of the stream itself.
 * The result of processing one element doesn't affect how subsequent elements are processed
@@ -11,4 +11,3 @@
 * They are harder to parallelize efficiently because of the dependencies between elements or the need to maintain a shared, mutable state.
 * Examples: distinct(), sorted(), limit(), skip(), reduce(), collect(). 
 (Note: reduce and collect can be considered stateful in their accumulation, but are designed to handle parallelism safely.)
-
