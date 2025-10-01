@@ -12,9 +12,9 @@ The worker module consists of 4 components:
 The Worker module consists of 3 components:
 
 * **Kubelet**: It is responsible for ensuring that containers are running in a Pod.
-*** Container Runtime**: Software responsible for running containers.
-* K**ube-proxy**: Maintains network rules on nodes.
+* **Container Runtime**: Software responsible for running containers.
+* **Kube-proxy**: Maintains network rules on nodes.
 * **Pods**: The smallest deployable units of computing that can be created and managed in Kubernetes.
 
 <img width="875" height="467" alt="image" src="https://github.com/user-attachments/assets/8f92ceb0-13db-4313-89a4-05de09b8cf53" />
-***
+
