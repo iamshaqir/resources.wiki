@@ -20,7 +20,7 @@ The `@RestControllerAdvice` annotation is a specialization of `@ControllerAdvice
 
 The difference between declaring `@Transactional` on the class level and the method level in Spring primarily relates to **scope, precedence, and configuration inheritance**.
 
-##### **1. Class Level `@Transactional`**
+**1. Class Level `@Transactional`**
 
 Declaring `@Transactional` on a class means the transactional behavior is applied to **all public methods** of that class.
 
@@ -55,7 +55,7 @@ The actual transactional boundary (the point where the transaction starts and en
 
 Here is a breakdown:
 
-##### **Method-Level Granularity**
+**Method-Level Granularity**
 
 The core of Spring's transaction management is method-based. Spring's AOP (Aspect-Oriented Programming) proxy intercepts the method call.
 
