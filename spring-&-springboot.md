@@ -26,7 +26,7 @@ The difference between declaring `@Transactional` on the class level and the met
 
 ---
 
-## **1. Class Level `@Transactional`**
+#### **1. Class Level `@Transactional`**
 
 Declaring `@Transactional` on a class means the transactional behavior is applied to **all public methods** of that class.
 
@@ -34,7 +34,7 @@ Declaring `@Transactional` on a class means the transactional behavior is applie
 * **Inheritance:** Any configuration properties set on the class-level annotation (e.g., `propagation`, `readOnly`, `timeout`) are **inherited by all public methods** unless overridden.
 * **Limitation:** It does **not** apply to `private` or `protected` methods, as Spring's AOP proxy mechanism relies on method overriding (with CGLIB) or interface implementation (with JDK Dynamic Proxies), neither of which can intercept non-public methods.
 
-## **2. Method Level `@Transactional`**
+#### **2. Method Level `@Transactional`**
 
 Declaring `@Transactional` on a specific method applies the transactional behavior only to that method.
 
@@ -44,7 +44,7 @@ Declaring `@Transactional` on a specific method applies the transactional behavi
 
 ---
 
-## **Summary of Differences**
+#### **Summary of Differences**
 
 | Feature | Class-Level `@Transactional` | Method-Level `@Transactional` |
 | :--- | :--- | :--- |
@@ -53,7 +53,7 @@ Declaring `@Transactional` on a specific method applies the transactional behavi
 | **Inheritance** | All public methods inherit its configuration. | Can be used to **override** inherited configuration. |
 | **Use Case** | Ideal for classes where **all** business logic requires a transaction (e.g., a Repository layer). | Ideal for **fine-tuning** specific methods or when only a few methods require a transaction. |
 
-### will Transcation be specific to class or method only?
+### Will Transcation be specific to class or method only?
 
 Transaction behavior in Spring, defined by `@Transactional`, is **specific to the method** that is called. While you can declare the annotation at the class level, this is simply a convenience mechanism that applies the transactional settings to **all public methods** within that class.
 
@@ -61,7 +61,7 @@ The actual transactional boundary (the point where the transaction starts and en
 
 Here is a breakdown:
 
-### **Method-Level Granularity**
+#### **Method-Level Granularity**
 
 The core of Spring's transaction management is method-based. Spring's AOP (Aspect-Oriented Programming) proxy intercepts the method call.
 
@@ -69,7 +69,7 @@ The core of Spring's transaction management is method-based. Spring's AOP (Aspec
 2.  **During Method Execution:** The method executes, interacting with the database.
 3.  **After Method Execution:** If the method returns normally, the proxy commits the transaction. If the method throws an unchecked exception (like `RuntimeException`), the proxy rolls back the transaction.
 
-### **Class-Level `@Transactional` is Just Inheritance**
+#### **Class-Level `@Transactional` is Just Inheritance**
 
 When you place `@Transactional` on a class:
 
@@ -77,7 +77,7 @@ When you place `@Transactional` on a class:
 * The transactional attributes (e.g., `readOnly=true`, `propagation=REQUIRED`) are inherited by **all public methods** in that class.
 * **Each public method call** still runs in its own transactional context based on those inherited settings. If you call three different public methods, three different transactions are typically started (depending on propagation rules).
 
-### **The Internal Method Call Pitfall**
+#### **The Internal Method Call Pitfall**
 
 This method-specific behavior is the reason for the common Spring pitfall: **internal method calls**.
 
