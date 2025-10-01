@@ -16,7 +16,7 @@ The `@RestControllerAdvice` annotation is a specialization of `@ControllerAdvice
 
 * **Use `@RestControllerAdvice`** when you are building a **RESTful API** that serves data. For example, an API that provides data for a mobile app or a single-page application (SPA). Here, when an exception occurs, you need to return a consistent JSON error message (e.g., containing an error code and a message) rather than an HTML page.
 ---
-### Difference between declaring `@Transactional` on classlevel and Method level
+# Difference between declaring `@Transactional` on classlevel and Method level
 
 The difference between declaring `@Transactional` on the class level and the method level in Spring primarily relates to **scope, precedence, and configuration inheritance**.
 
@@ -47,7 +47,7 @@ Declaring `@Transactional` on a specific method applies the transactional behavi
 
 ---
 
-### Will Transcation be specific to class or method only?
+# Will Transcation be specific to class or method only?
 
 Transaction behavior in Spring, defined by `@Transactional`, is **specific to the method** that is called. While you can declare the annotation at the class level, this is simply a convenience mechanism that applies the transactional settings to **all public methods** within that class.
 
