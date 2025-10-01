@@ -2,15 +2,15 @@
 
 A key difference between **`@ControllerAdvice`** and **`@RestControllerAdvice`** in Spring is that `@RestControllerAdvice` implicitly includes `@ResponseBody` on its methods, making it suitable for REST APIs that return JSON or XML, whereas `@ControllerAdvice` does not and is better suited for controllers that return views.
 
-##### **@ControllerAdvice**
+**@ControllerAdvice**
 
 The `@ControllerAdvice` annotation is a specialization of the `@Component` annotation, and its primary purpose is to provide a centralized exception-handling mechanism for controllers that return views. It allows you to consolidate shared exception handling, model attributes, and data binding methods across multiple controllers. When a method in a class annotated with `@ControllerAdvice` handles an exception, it returns a **`ModelAndView`** or a view name, which is then resolved by a view resolver. This is ideal for traditional Spring MVC applications where the server renders HTML pages.
 
-##### **@RestControllerAdvice**
+**@RestControllerAdvice**
 
 The `@RestControllerAdvice` annotation is a specialization of `@ControllerAdvice` and `@ResponseBody`. Its methods are implicitly annotated with `@ResponseBody`, which means that any value returned by these methods is automatically serialized into the response body, typically as **JSON** or **XML**. This makes `@RestControllerAdvice` perfectly suited for Spring **REST APIs** that don't return views but rather data. It centralizes exception handling for `@RestController` classes, ensuring a consistent error response format across the entire API.
 
-##### **When to Use Them**
+**When to Use Them**
 
 * **Use `@ControllerAdvice`** when you are developing a traditional web application that uses Spring MVC to serve **HTML pages**. For example, a web application where different controllers handle different parts of a website (e.g., a user profile page, a blog page) and an exception needs to redirect the user to a custom error page.
 
@@ -28,7 +28,7 @@ Declaring `@Transactional` on a class means the transactional behavior is applie
 * **Inheritance:** Any configuration properties set on the class-level annotation (e.g., `propagation`, `readOnly`, `timeout`) are **inherited by all public methods** unless overridden.
 * **Limitation:** It does **not** apply to `private` or `protected` methods, as Spring's AOP proxy mechanism relies on method overriding (with CGLIB) or interface implementation (with JDK Dynamic Proxies), neither of which can intercept non-public methods.
 
-##### **2. Method Level `@Transactional`**
+**2. Method Level `@Transactional`**
 
 Declaring `@Transactional` on a specific method applies the transactional behavior only to that method.
 
@@ -36,7 +36,7 @@ Declaring `@Transactional` on a specific method applies the transactional behavi
 * **Granularity:** It allows you to selectively apply transactional behavior to critical methods while leaving utility methods non-transactional, which can improve performance.
 * **Configuration:** You can set unique transaction attributes (e.g., `propagation = REQUIRES_NEW`) on a single method, entirely independent of the rest of the class.
 
-##### **Summary of Differences**
+**Summary of Differences**
 
 | Feature | Class-Level `@Transactional` | Method-Level `@Transactional` |
 | :--- | :--- | :--- |
@@ -63,7 +63,7 @@ The core of Spring's transaction management is method-based. Spring's AOP (Aspec
 2.  **During Method Execution:** The method executes, interacting with the database.
 3.  **After Method Execution:** If the method returns normally, the proxy commits the transaction. If the method throws an unchecked exception (like `RuntimeException`), the proxy rolls back the transaction.
 
-##### **Class-Level `@Transactional` is Just Inheritance**
+**Class-Level `@Transactional` is Just Inheritance**
 
 When you place `@Transactional` on a class:
 
@@ -71,7 +71,7 @@ When you place `@Transactional` on a class:
 * The transactional attributes (e.g., `readOnly=true`, `propagation=REQUIRED`) are inherited by **all public methods** in that class.
 * **Each public method call** still runs in its own transactional context based on those inherited settings. If you call three different public methods, three different transactions are typically started (depending on propagation rules).
 
-##### **The Internal Method Call Pitfall**
+**The Internal Method Call Pitfall**
 
 This method-specific behavior is the reason for the common Spring pitfall: **internal method calls**.
 
