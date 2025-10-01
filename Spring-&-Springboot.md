@@ -47,6 +47,80 @@ Declaring `@Transactional` on a specific method applies the transactional behavi
 
 ---
 
+# What happens if we add @Transcation at class level, how it propogates and how it behaves when we add it on a methods level?
+
+Adding `@Transactional` at the class level applies the transactional behavior to **all public methods** of that class. This means every public method will execute within its own separate transaction. When a method is also annotated with `@Transactional`, its annotation **overrides** the class-level annotation for that specific method, allowing for more granular control.
+
+**Class-Level `@Transactional`**
+
+When you put `@Transactional` on a class, Spring creates a proxy for that class. Any public method invoked on this proxy will trigger a new transaction. The transaction will commit if the method completes without a runtime exception and will roll back if a runtime exception is thrown. Private methods, however, are not proxied, so they won't have transactional behavior.
+
+```java
+@Transactional
+public class ServiceClass {
+
+    public void methodA() {
+        // This method will run in a transaction
+    }
+
+    public void methodB() {
+        // This method will also run in its own transaction
+    }
+}
+```
+
+**Method-Level `@Transactional`**
+
+Adding `@Transactional` to a specific method provides fine-grained control. It can be used to apply transactional behavior to only certain methods or to override the class-level configuration.
+
+**Case 1: Method is in a Non-Transactional Class**
+
+If the class isn't annotated with `@Transactional`, only the method with the annotation will run in a transaction.
+
+```java
+public class ServiceClass {
+
+    public void methodA() {
+        // No transaction
+    }
+
+    @Transactional
+    public void methodB() {
+        // This method will run in a transaction
+    }
+}
+```
+
+If both the class and a method are annotated, the method-level annotation takes precedence. This allows you to specify a different propagation, isolation level, or read-only status for that particular method.
+
+```java
+@Transactional
+public class ServiceClass {
+
+    public void methodA() {
+        // This will run in a transaction (inherits from class)
+    }
+
+    @Transactional(readOnly = true)
+    public void methodB() {
+        // This will also run in a transaction, but with read-only properties
+        // The method-level annotation overrides the class-level one
+    }
+}
+```
+
+**Transaction Propagation**
+
+When a transactional method is called from within another transactional method, the `Propagation` attribute determines how the transaction context is managed.
+
+  * **`REQUIRED` (Default)**: If there's an existing transaction, the method joins it. If not, a new one is created.
+  * **`REQUIRES_NEW`**: A new, separate transaction is always created, and any existing transaction is suspended. This is a common way to ensure that a nested operation commits or rolls back independently.
+  * **`NESTED`**: This creates a nested transaction. A rollback in the nested transaction can be isolated without affecting the outer transaction's rollback, but a rollback in the outer transaction will also roll back the nested one.
+
+When `@Transactional` is on a method, it defines the propagation behavior for that specific method call. If a class-level transaction is already in progress, the method's propagation rules are followed. This gives developers the flexibility to control how transactions are propagated throughout their service layer.
+
+---
+
 # Will Transcation be specific to class or method only?
 
 Transaction behavior in Spring, defined by `@Transactional`, is **specific to the method** that is called. While you can declare the annotation at the class level, this is simply a convenience mechanism that applies the transactional settings to **all public methods** within that class.
@@ -76,3 +150,21 @@ When you place `@Transactional` on a class:
 This method-specific behavior is the reason for the common Spring pitfall: **internal method calls**.
 
 If a non-transactional method `methodA()` inside the same class calls a transactional method `methodB()`, the transaction for `methodB()` will **not** be applied. This is because the proxy is invoked only when the method is called **externally** on the Spring-managed bean instance. When `methodA()` calls `methodB()`, it bypasses the proxy entirely, executing the original, non-proxied code.
+
+# What happens If we have a singleton bean within a prototype bean, how this works in backend	?
+
+When a **singleton bean** is injected into a **prototype bean** in Spring Boot, the singleton bean remains a singleton. Even though a new instance of the prototype bean is created for every request, they all receive a reference to the **same single instance** of the singleton bean.
+
+**How It Works in the Backend**
+
+1.  **Singleton Bean Creation:** During application startup, Spring's IoC container initializes all singleton beans. A **single instance** of the singleton bean is created and stored in the container's cache.
+
+2.  **Prototype Bean Creation (and Injection):** The prototype bean, by definition, is not created at startup. Instead, a new instance is created every time it's requested from the container. When the first prototype bean is requested, Spring creates it and injects its dependencies. This is when the singleton bean's single instance is injected into the new prototype bean instance. 
+
+3.  **Subsequent Prototype Bean Requests:** For every subsequent request for the prototype bean, a new instance is created. However, because the singleton bean's life is tied to the application context, Spring will inject the **same cached instance** of the singleton bean into each new prototype bean.
+
+This behavior is expected and is often what's desired. It allows multiple, stateful prototype objects to share a single, stateless resource, such as a database connection object or a configuration service.
+
+**Key Takeaway**
+
+The injection happens **once** for each prototype bean instance upon its creation. The singleton bean's lifecycle is not affected by the prototype bean's lifecycle. All new prototype bean instances will share the same singleton dependency, ensuring resource efficiency. This is a crucial distinction to remember when designing your application's bean scopes.
