@@ -59,8 +59,8 @@ In this example, if `callExternalService()` throws a `RuntimeException`, the cir
 Configuring timeouts and thresholds is a core part of implementing a robust circuit breaker pattern. These settings determine when a service call is considered a failure and how the circuit breaker reacts to those failures.
 
 **1. Timeouts**
-A **timeout **is the maximum amount of time a service will wait for a response from a downstream service before giving up. It's a critical first line of defense against a slow or unresponsive external service.
 
+A **timeout** is the maximum amount of time a service will wait for a response from a downstream service before giving up. It's a critical first line of defense against a slow or unresponsive external service.
 
 **Types of Timeouts**
 * **Connection Timeout**: The time allowed to establish a connection. If the connection isn't made within this time, a timeout occurs.
@@ -87,6 +87,7 @@ public WebClient webClient() {
 ```
 
 **RestTemplate (Synchronous)**
+
 ```java
 @Bean
 public RestTemplate restTemplate(RestTemplateBuilder builder) {
@@ -96,11 +97,13 @@ public RestTemplate restTemplate(RestTemplateBuilder builder) {
         .build();
 }
 ```
+
 **2. Circuit Breaker Thresholds**
 
 Thresholds are the rules that govern when a circuit breaker should open. They are configured at the circuit breaker library level, such as with Resilience4j.
 
 **Key Thresholds to Configure**
+
 * `failureRateThreshold`: The percentage of failed calls that will cause the circuit to open. The default is typically 50%. A lower value makes the circuit breaker more sensitive, while a higher value makes it more lenient.
 * `minimumNumberOfCalls`: The minimum number of calls that must be recorded in the sliding window before the failure rate is calculated. This prevents the circuit from tripping prematurely due to a small number of initial failures. The default is often 100.
 * `waitDurationInOpenState`: The duration the circuit will remain in the OPEN state before transitioning to HALF-OPEN. This gives the failing service time to recover without being hammered by a constant stream of requests.
@@ -108,6 +111,7 @@ Thresholds are the rules that govern when a circuit breaker should open. They ar
 * `permittedNumberOfCallsInHalfOpenState`: The number of test calls allowed to pass through to the external service when the circuit is in the HALF-OPEN state. This helps determine if the service has recovered.
 
 **Configuration with Resilience4j**
+
 ```yml
 resilience4j:
   circuitbreaker:
