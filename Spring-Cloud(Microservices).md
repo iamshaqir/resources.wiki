@@ -51,3 +51,73 @@ public class ExternalService {
 ```
 
 In this example, if `callExternalService()` throws a `RuntimeException`, the circuit breaker will open, and `fallbackMethod()` will be called instead. The `fallbackMethod` must have a matching signature (same return type and an optional `Exception` parameter) to be recognized by Resilience4j.
+
+---
+
+# How to configure timeout and thrsholds level ?
+
+Configuring timeouts and thresholds is a core part of implementing a robust circuit breaker pattern. These settings determine when a service call is considered a failure and how the circuit breaker reacts to those failures.
+
+**1. Timeouts**
+A **timeout **is the maximum amount of time a service will wait for a response from a downstream service before giving up. It's a critical first line of defense against a slow or unresponsive external service.
+
+
+**Types of Timeouts**
+* **Connection Timeout**: The time allowed to establish a connection. If the connection isn't made within this time, a timeout occurs.
+
+* **Read (or Socket) Timeout**: The time allowed for a service to wait for data after a connection has been established. This prevents a service from hanging indefinitely if the downstream service is slow to respond after accepting the connection.
+
+**Configuration in Spring Boot**
+You typically configure timeouts on your HTTP client, such as `WebClient `or `RestTemplate`.
+
+**WebClient (Recommended for modern Spring)**
+
+```java
+@Bean
+public WebClient webClient() {
+    return WebClient.builder()
+        .baseUrl("http://some-external-service.com")
+        .clientConnector(new ReactorClientHttpConnector(
+            HttpClient.create()
+                .responseTimeout(Duration.ofMillis(3000)) // Overall response timeout
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 1000) // Connection timeout
+        ))
+        .build();
+}
+```
+
+**RestTemplate (Synchronous)**
+```java
+@Bean
+public RestTemplate restTemplate(RestTemplateBuilder builder) {
+    return builder
+        .setConnectTimeout(Duration.ofMillis(1000)) // Connection timeout
+        .setReadTimeout(Duration.ofMillis(3000)) // Read timeout
+        .build();
+}
+```
+**2. Circuit Breaker Thresholds**
+
+Thresholds are the rules that govern when a circuit breaker should open. They are configured at the circuit breaker library level, such as with Resilience4j.
+
+**Key Thresholds to Configure**
+* `failureRateThreshold`: The percentage of failed calls that will cause the circuit to open. The default is typically 50%. A lower value makes the circuit breaker more sensitive, while a higher value makes it more lenient.
+* `minimumNumberOfCalls`: The minimum number of calls that must be recorded in the sliding window before the failure rate is calculated. This prevents the circuit from tripping prematurely due to a small number of initial failures. The default is often 100.
+* `waitDurationInOpenState`: The duration the circuit will remain in the OPEN state before transitioning to HALF-OPEN. This gives the failing service time to recover without being hammered by a constant stream of requests.
+* `slidingWindowSize`: The number of calls to track for failure rate calculation. This can be either a count-based window (e.g., the last 100 calls) or a time-based window (e.g., all calls in the last 60 seconds). A smaller window size makes the breaker more reactive to recent failures.
+* `permittedNumberOfCallsInHalfOpenState`: The number of test calls allowed to pass through to the external service when the circuit is in the HALF-OPEN state. This helps determine if the service has recovered.
+
+**Configuration with Resilience4j**
+```yml
+resilience4j:
+  circuitbreaker:
+    instances:
+      myService:
+        failureRateThreshold: 50
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+```
+
