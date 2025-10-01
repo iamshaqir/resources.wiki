@@ -121,6 +121,25 @@ When `@Transactional` is on a method, it defines the propagation behavior for th
 
 ---
 
+# What exception @Transactional throws when it does not have a parent transaction ?
+
+The specific exception that `@Transactional` throws when it doesn't have a parent transaction depends on the **propagation level** you've configured.
+
+**The Default: `Propagation.REQUIRED`**
+
+By default, `@Transactional` uses **`Propagation.REQUIRED`**. If a method with this propagation level is called and no transaction is currently active, Spring will simply **create a new transaction**. It will not throw an exception. This is the most common and forgiving propagation setting.
+
+**Throwing an Exception: `Propagation.MANDATORY`**
+
+If a method is annotated with `@Transactional(propagation = Propagation.MANDATORY)`, it **requires** an existing transaction to be active. If the method is called without an ongoing transaction, Spring will throw an **`IllegalTransactionStateException`**. This is used when you want to enforce that a certain piece of code must always run within a transactional context, often to ensure data consistency or integrity.
+
+**Other Propagation Levels**
+
+* **`Propagation.REQUIRES_NEW`**: This always creates a **new, independent transaction**. If a parent transaction exists, it is suspended for the duration of the new transaction. No exception is thrown if there is no parent transaction; a new one is simply created.
+* **`Propagation.NESTED`**: This creates a **nested transaction** within the parent transaction using a savepoint. If there is no parent transaction, it behaves just like `Propagation.REQUIRED` and creates a new transaction. It does not throw an exception in this case.
+
+---
+
 # Will Transcation be specific to class or method only?
 
 Transaction behavior in Spring, defined by `@Transactional`, is **specific to the method** that is called. While you can declare the annotation at the class level, this is simply a convenience mechanism that applies the transactional settings to **all public methods** within that class.
