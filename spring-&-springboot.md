@@ -1,4 +1,4 @@
-### Difference between `@ControllerAdvice` and `@RestControllerAdvice` when to use them?
+**1. Difference between `@ControllerAdvice` and `@RestControllerAdvice` when to use them?**
 
 A key difference between **`@ControllerAdvice`** and **`@RestControllerAdvice`** in Spring is that `@RestControllerAdvice` implicitly includes `@ResponseBody` on its methods, making it suitable for REST APIs that return JSON or XML, whereas `@ControllerAdvice` does not and is better suited for controllers that return views.
 
