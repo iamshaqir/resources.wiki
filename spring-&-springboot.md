@@ -1,5 +1,3 @@
-# Spring and Springboot
-
 ### Difference between `@ControllerAdvice` and `@RestControllerAdvice` when to use them?
 
 A key difference between **`@ControllerAdvice`** and **`@RestControllerAdvice`** in Spring is that `@RestControllerAdvice` implicitly includes `@ResponseBody` on its methods, making it suitable for REST APIs that return JSON or XML, whereas `@ControllerAdvice` does not and is better suited for controllers that return views.
@@ -22,3 +20,4 @@ The `@RestControllerAdvice` annotation is a specialization of `@ControllerAdvice
 
 * **Use `@RestControllerAdvice`** when you are building a **RESTful API** that serves data. For example, an API that provides data for a mobile app or a single-page application (SPA). Here, when an exception occurs, you need to return a consistent JSON error message (e.g., containing an error code and a message) rather than an HTML page.
 
+### Difference between declaring `@Transactional` on classlevel and Method level
