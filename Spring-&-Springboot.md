@@ -187,3 +187,159 @@ This behavior is expected and is often what's desired. It allows multiple, state
 **Key Takeaway**
 
 The injection happens **once** for each prototype bean instance upon its creation. The singleton bean's lifecycle is not affected by the prototype bean's lifecycle. All new prototype bean instances will share the same singleton dependency, ensuring resource efficiency. This is a crucial distinction to remember when designing your application's bean scopes.
+
+---
+
+# How to accept dynamic parameters while writing api request using springboot ?
+
+To handle a variable number of parameters in a Spring Boot API request, you can use a few different approaches depending on where the parameters are located: query string, request body, or path.
+
+**Query Parameters (key-value pairs)**
+
+If your parameters are in the URL as a query string (e.g., `.../api?param1=value1&param2=value2`), the best way to handle a variable number is to use a `Map`. Spring will automatically bind all the query parameters to a `Map<String, String>`, where the keys are the parameter names and the values are their corresponding values.
+
+Here's an example:
+
+```java
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.Map;
+
+@RestController
+public class DynamicParamController {
+
+    @GetMapping("/search")
+    public String searchWithDynamicParams(@RequestParam Map<String, String> allParams) {
+        // You can now iterate through the map to access all the parameters.
+        StringBuilder response = new StringBuilder("Received parameters: ");
+        allParams.forEach((key, value) -> response.append(key).append("=").append(value).append(" "));
+        return response.toString();
+    }
+}
+```
+
+A request like `/search?category=books&author=john+doe&year=2023` would be handled, and the `allParams` map would contain these three key-value pairs.
+
+**Request Body (JSON or XML)**
+
+For POST or PUT requests where the parameters are in the request body, you can create a flexible data structure like a `Map` or a custom class with fields that can be `null` or `Optional`. This is very common when dealing with semi-structured data.
+
+```java
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.Map;
+
+@RestController
+public class DynamicBodyController {
+
+    @PostMapping("/processData")
+    public String processDynamicData(@RequestBody Map<String, Object> data) {
+        // The data map will contain all the key-value pairs from the JSON body.
+        StringBuilder response = new StringBuilder("Received JSON data: ");
+        data.forEach((key, value) -> response.append(key).append("=").append(value).append(" "));
+        return response.toString();
+    }
+}
+```
+
+A client can send a JSON payload with any number of key-value pairs, and Spring will automatically parse it into the `data` map. For example, `{ "name": "Alice", "age": 30 }` or `{ "product": "laptop", "price": 1200, "inStock": true }`.
+
+**Path Variables (URL segments)**
+
+If the parameters are part of the URL path itself, and the number is not fixed, it becomes more complex and is generally not the recommended approach. Spring doesn't have a built-in mechanism to handle an arbitrary number of path variables. For this scenario, it is best to reconsider the API design and use query parameters instead. If you must use path segments, you could try to capture the remaining path as a single variable using a wildcard `*`, then manually parse it. However, this is more of a workaround.
+
+Example (not recommended for API design):
+
+```java
+@GetMapping("/items/{**params}")
+public String getItems(@PathVariable Map<String, String> params) {
+    // This is not a standard approach and can be tricky.
+    // The 'params' map will contain the key 'params' with the full path segment.
+    return "Received path segments: " + params.get("params");
+}
+```
+
+A request to `/items/electronics/laptops/macbook` would bind `electronics/laptops/macbook` as the value for the `params` key. You would then need to manually split this string to get the individual components.
+
+---
+
+# What happens if we create prototype bean within a bean which in singleton with respect to spring context ?
+
+When you inject a **prototype** bean into a **singleton** bean, the prototype bean is only instantiated **once** during the creation of the singleton bean. This happens because Spring's dependency injection container resolves all dependencies for a singleton bean at the time of its creation, and since the singleton bean is created only once, its prototype dependency is also created only once. This goes against the core concept of a prototype bean, which should provide a new instance every time it's requested.
+
+**How it Happens**
+
+1.  **Singleton Creation**: The Spring container starts up and creates the singleton bean.
+2.  **Dependency Injection**: The container finds the dependency on the prototype bean.
+3.  **Prototype Instantiation**: It creates **one** instance of the prototype bean to inject into the singleton bean's field or constructor.
+4.  **No More New Instances**: Since the singleton bean is now fully wired and will be used for all subsequent requests, its reference to the prototype bean is fixed. Every time the singleton bean's method is called, it will use the **same single instance** of the prototype bean.
+
+**The Problem**
+
+This behavior can lead to unexpected and incorrect application state. If the prototype bean holds state (e.g., a counter, a user-specific value), that state will be shared across all requests or uses of the singleton bean. This effectively makes the "prototype" bean behave like a singleton, which is a common source of bugs and thread-safety issues.
+
+For example, if you have a `RequestScopedData` prototype bean and a `SessionManager` singleton bean, and you inject the `RequestScopedData` into the `SessionManager`, you won't get a new `RequestScopedData` for each web request. Instead, every request handled by that `SessionManager` will be using the same `RequestScopedData` instance, leading to data corruption and incorrect behavior.
+
+**The Solution: The "Look-up Method" Pattern**
+
+To get a new prototype bean instance every time, you can use a **look-up method**. This pattern allows the singleton bean to dynamically request a new instance of the prototype bean from the Spring container each time it's needed, rather than holding on to a single injected instance.
+
+**1. Method Injection with `@Lookup`**
+
+The most straightforward way to implement this is with the `@Lookup` annotation. You create an abstract or concrete method in your singleton bean that returns the prototype bean. Spring then overrides this method at runtime to provide a new instance every time it's called.
+
+```java
+@Component
+@Scope("singleton")
+public abstract class SingletonBean {
+
+    @Lookup
+    public abstract PrototypeBean createPrototypeBean();
+    
+    public void someMethod() {
+        // A new instance is created and returned every time this method is called
+        PrototypeBean newBean = createPrototypeBean();
+        // Use the newBean instance
+    }
+}
+
+@Component
+@Scope("prototype")
+public class PrototypeBean {
+    // ...
+}
+```
+
+**2. Programmatic Lookup**
+
+Alternatively, you can manually look up the bean from the `ApplicationContext`. This is a more verbose approach but gives you full control. You would need to inject the `ApplicationContext` into your singleton bean and then call `getBean()` to get a new instance.
+
+```java
+@Component
+@Scope("singleton")
+public class SingletonBean implements ApplicationContextAware {
+
+    private ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
+    }
+    
+    public void someMethod() {
+        // A new instance is created on each call
+        PrototypeBean newBean = applicationContext.getBean(PrototypeBean.class);
+        // Use the newBean instance
+    }
+}
+
+@Component
+@Scope("prototype")
+public class PrototypeBean {
+    // ...
+}
+```
+
+Using one of these patterns ensures that the prototype bean's lifecycle is respected, providing a new instance on demand and preventing unexpected side effects in your application.
