@@ -1,18 +1,17 @@
-## Blogs
-
-### Java
+### Blogs
+#### Java
 * [Java Memory Management](https://www.digitalocean.com/community/tutorials/java-jvm-memory-model-memory-management-in-java#heap-memory)
 
-### Spring and Springboot
+#### Spring and Springboot
 * [Implementing Pagination, Sorting, and Filtering in Spring Boot](https://medium.com/devxtalks/implementing-pagination-sorting-and-filtering-in-spring-boot-42615dbd74a7)
 
-### Microservices
+#### Microservices
 * [Feign Error Handling in Spring Boot](https://medium.com/@aqilzeka99/mastering-feign-error-handling-in-spring-boot-the-ultimate-guide-to-writing-the-best-feign-error-acba44eea6f0)
 
 ***
 
-## Interview Questions
-### **Spring and Springboot**
+### Interview Questions
+#### **Spring and Springboot**
 
 * [Difference between @ControllerAdvice and @RestControllerAdvice when to use them?](https://github.com/iamshaqir/resources/wiki/Spring-&-Springboot#difference-between-controlleradvice-and-restcontrolleradvice-when-to-use-them)
 * [Difference between declaring @Transactional on classlevel and Method level?](https://github.com/iamshaqir/resources/wiki/Spring-&-Springboot#difference-between-declaring-transactional-on-classlevel-and-method-level)
