@@ -1,2 +1,0 @@
-# Spring and Spring Boot
-1. [Difference between @ControllerAdvice and @RestControllerAdvice when to use them?](https://github.com/iamshaqir/resources/wiki/Spring-&-Springboot#difference-between-controlleradvice-and-restcontrolleradvice-when-to-use-them)
